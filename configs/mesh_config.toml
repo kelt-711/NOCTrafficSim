@@ -17,5 +17,4 @@ injection_cycle = 0
 random_seed = 1
 
 [Output]
-report_file = "results/xy_4x4_one_to_one.report"
-
+report_file = "results/mesh_config.report"

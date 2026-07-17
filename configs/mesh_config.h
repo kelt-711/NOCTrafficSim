@@ -1,4 +1,4 @@
-// generated from xy_4x4_one_to_one.toml
+// generated from mesh_config.toml
 #pragma once
 
 #include "sim/Config.h"

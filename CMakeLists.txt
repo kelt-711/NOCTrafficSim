@@ -13,10 +13,15 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 file(GLOB TOML_CONFIGS CONFIGURE_DEPENDS configs/*.toml)
-set(GENERATED_CONFIG_FILES
-  ${PROJECT_SOURCE_DIR}/configs/mesh_config.h
-  ${PROJECT_SOURCE_DIR}/configs/mesh_config.cpp
-)
+set(GENERATED_CONFIG_FILES)
+foreach(TOML_CONFIG ${TOML_CONFIGS})
+  get_filename_component(CONFIG_DIR ${TOML_CONFIG} DIRECTORY)
+  get_filename_component(CONFIG_NAME ${TOML_CONFIG} NAME_WE)
+  list(APPEND GENERATED_CONFIG_FILES
+    ${CONFIG_DIR}/${CONFIG_NAME}.h
+    ${CONFIG_DIR}/${CONFIG_NAME}.cpp
+  )
+endforeach()
 
 add_custom_command(
   OUTPUT ${GENERATED_CONFIG_FILES}

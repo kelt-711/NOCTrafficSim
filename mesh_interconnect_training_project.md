@@ -346,7 +346,7 @@ timeout
 
 ## 10. TOML 配置
 
-配置文件使用 TOML。当前框架采用构建期生成配置：CMake 调用 `tools/gen_configs.py`，将 TOML 生成 `mesh_config.h/.cpp`，再编译进 binary。运行时不传 TOML 文件。
+配置文件使用 TOML。当前框架采用构建期生成配置：CMake 调用 `tools/gen_configs.py`，将 TOML 生成同名 `.h/.cpp`，再编译进 binary。运行时不传 TOML 文件。
 
 示例：
 

@@ -1,4 +1,4 @@
-// generated from xy_4x4_one_to_one.toml
+// generated from mesh_config.toml
 #include "mesh_config.h"
 
 namespace MeshSim {
@@ -20,7 +20,7 @@ MeshConfig::MeshConfig()
     injection_cycle = 0ULL;
     random_seed = 1ULL;
 
-    report_file = "results/xy_4x4_one_to_one.report";
+    report_file = "results/mesh_config.report";
 }
 
 } // namespace MeshSim

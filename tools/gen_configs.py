@@ -26,7 +26,8 @@ def cpp_string(value):
 def write_config(path):
     data = load_toml(path)
     class_name = "MeshConfig"
-    header_name = "mesh_config.h"
+    config_name = path.stem
+    header_name = f"{config_name}.h"
 
     network = data.get("Network", {})
     routing = data.get("Routing", {})
@@ -75,8 +76,8 @@ namespace MeshSim {{
 }} // namespace MeshSim
 """
 
-    h_path = path.with_name(header_name)
-    cpp_path = path.with_name("mesh_config.cpp")
+    h_path = path.with_suffix(".h")
+    cpp_path = path.with_suffix(".cpp")
 
     if not h_path.exists() or h_path.read_text() != h_data:
         h_path.write_text(h_data)

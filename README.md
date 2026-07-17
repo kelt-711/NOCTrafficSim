@@ -1,6 +1,6 @@
 # Mesh Interconnect Simulator Skeleton
 
-This repository is a Phase 0 framework for the mesh interconnect training project. It follows the basic style of `LinxCoreModel`: modules inherit `SimObject`/`SimObj`, cycle execution is split into `Work()` and `Xfer()`, inter-module latency can use `SimQueue`, TOML files are converted to generated C++ config classes at build time, and statistics are emitted through `Reporter`.
+This repository is a Phase 0 framework for the mesh interconnect training project. Modules inherit `SimObject`/`SimObj`, cycle execution is split into `Work()` and `Xfer()`, inter-module latency can use `SimQueue`, TOML files are converted to generated C++ config classes at build time, and statistics are emitted through `Reporter`.
 
 ## Build
 
@@ -51,14 +51,14 @@ cmake --build build
 .\build\bin\mesh_sim.exe
 ```
 
-The TOML file is not passed at runtime. CMake runs `tools/gen_configs.py` during the build and generates `configs/mesh_config.h` and `configs/mesh_config.cpp`; `mesh_sim.exe` uses the compiled `MeshConfig` class.
+The TOML file is not passed at runtime. CMake runs `tools/gen_configs.py` during the build and generates same-named `.h` and `.cpp` files from the TOML file; `mesh_sim.exe` uses the compiled `MeshConfig` class.
 
 ## Current Scope
 
 Provided:
 
 - Minimal `SimObj`, `SimSys`, `SimQueue`, `Reporter` framework under `src/include/sim` and `src/sim`.
-- Minimal `tools/gen_configs.py` flow that generates `mesh_config.h/.cpp` from TOML.
+- Minimal `tools/gen_configs.py` flow that generates same-named `.h/.cpp` files from TOML.
 - `SimSys` default/configured run loop with cycle and framework stats.
 - CMake build.
 - A TOML example config.
@@ -76,4 +76,4 @@ Student TODO:
 
 ## Config
 
-See [configs/xy_4x4_one_to_one.toml](configs/xy_4x4_one_to_one.toml). During CMake build, it generates `configs/mesh_config.h` and `configs/mesh_config.cpp`, which are compiled into the binary.
+See [configs/mesh_config.toml](configs/mesh_config.toml). During CMake build, it generates `configs/mesh_config.h` and `configs/mesh_config.cpp`, which are compiled into the binary.
