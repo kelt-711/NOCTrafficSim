@@ -1,7 +1,7 @@
-#include <iostream>
 #include <stdexcept>
 
 #include "mesh_config.h"
+#include "sim/Log.h"
 #include "sim/SimSys.h"
 
 int main()
@@ -14,9 +14,9 @@ int main()
         sim.Run();
         sim.ReportStat();
 
-        std::cout << "mesh_sim skeleton ran " << sim.cycles << " cycles\n";
+        LOG_INFO << "mesh_sim skeleton ran " << sim.cycles << " cycles";
     } catch (const std::exception& err) {
-        std::cerr << "mesh_sim error: " << err.what() << '\n';
+        LOG_ERROR << "mesh_sim error: " << err.what();
         return 1;
     }
     return 0;

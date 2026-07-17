@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <utility>
 
+#include "sim/Log.h"
+
 namespace MeshSim {
 
 void SimSys::AddModule(std::shared_ptr<SimObj> module)
@@ -19,6 +21,7 @@ void SimSys::Reset()
 {
     cycles = 0;
     step_count_ = 0;
+    LoggerManager::SetCycles(cycles);
     ++reset_count_;
     for (auto& module : modules_) {
         module->Reset();
@@ -27,6 +30,7 @@ void SimSys::Reset()
 
 void SimSys::Step()
 {
+    LoggerManager::SetCycles(cycles);
     for (auto& module : modules_) {
         module->Work();
     }
@@ -35,6 +39,7 @@ void SimSys::Step()
     }
     ++cycles;
     ++step_count_;
+    LoggerManager::SetCycles(cycles);
 }
 
 void SimSys::Run()
