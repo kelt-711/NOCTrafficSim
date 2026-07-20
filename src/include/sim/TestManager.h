@@ -63,6 +63,11 @@ public:
     uint64_t GeneratedPacketCount() const { return generated_packets_; }
     uint64_t IssuedPacketCount() const { return issued_packets_; }
     uint64_t CompletedPacketCount() const { return completed_packets_; }
+    uint64_t InflightPacketCount() const { return static_cast<uint64_t>(issued_by_id_.size()); }
+    uint64_t LastProgressCycle() const { return last_progress_cycle_; }
+    bool IsComplete() const;
+    bool IsDeadlocked(uint64_t cycle) const;
+    void ReportWatchdog(uint64_t cycle) const;
 
 private:
     void Generate();
@@ -79,6 +84,7 @@ private:
     uint64_t generated_packets_ = 0;
     uint64_t issued_packets_ = 0;
     uint64_t completed_packets_ = 0;
+    uint64_t last_progress_cycle_ = 0;
     uint32_t active_one_to_all_source_ = 0;
 };
 

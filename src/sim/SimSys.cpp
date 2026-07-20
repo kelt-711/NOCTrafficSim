@@ -59,7 +59,33 @@ void SimSys::Run(uint64_t max_cycles)
     }
 
     while (cycles < max_cycles) {
+        if (test_manager_ != nullptr && test_manager_->IsComplete()) {
+            LOG_INFO << "test complete at cycle=" << cycles
+                     << " issued=" << test_manager_->IssuedPacketCount()
+                     << " completed=" << test_manager_->CompletedPacketCount();
+            break;
+        }
+
         Step();
+
+        if (test_manager_ != nullptr && cycles % 10000 == 0) {
+            test_manager_->ReportWatchdog(cycles);
+        }
+
+        if (test_manager_ != nullptr && test_manager_->IsComplete()) {
+            LOG_INFO << "test complete at cycle=" << cycles
+                     << " issued=" << test_manager_->IssuedPacketCount()
+                     << " completed=" << test_manager_->CompletedPacketCount();
+            break;
+        }
+
+        if (test_manager_ != nullptr && test_manager_->IsDeadlocked(cycles)) {
+            LOG_ERROR << "test deadlock detected at cycle=" << cycles
+                      << " issued=" << test_manager_->IssuedPacketCount()
+                      << " completed=" << test_manager_->CompletedPacketCount()
+                      << " last_progress_cycle=" << test_manager_->LastProgressCycle();
+            break;
+        }
     }
 }
 

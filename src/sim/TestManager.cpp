@@ -15,6 +15,8 @@ namespace NocSim {
 
 namespace {
 
+constexpr uint64_t kDeadlockNoProgressCycles = 5000;
+
 uint32_t NodeCount(const SimTopConfig& config)
 {
     return config.mesh_size * config.mesh_size;
@@ -372,6 +374,7 @@ void TestManager::Reset()
     issued_by_id_.clear();
     issued_packets_ = 0;
     completed_packets_ = 0;
+    last_progress_cycle_ = sim_ == nullptr ? 0 : sim_->GetCycle();
     active_one_to_all_source_ = 0;
     completed_by_node_.assign(NodeCount(*config_), 0);
     BuildPendingQueues();
@@ -418,6 +421,7 @@ std::shared_ptr<Packet> TestManager::GetCurrentNodePacket(uint32_t node_id)
     packet->issue_cycle = cycle;
     issued_by_id_[packet->id] = packet;
     ++issued_packets_;
+    last_progress_cycle_ = cycle;
 
     LOG_INFO << "issue packet id=" << packet->id << " test=" << packet->test_name
              << " src=" << packet->src << " dst=" << packet->dst << " cycle=" << cycle;
@@ -449,6 +453,7 @@ void TestManager::ReportCurrentNodePacketCompleted(const std::shared_ptr<Packet>
     ++completed_packets_;
     ++completed_by_node_[node_id];
     issued_by_id_.erase(issued);
+    last_progress_cycle_ = cycle;
 
     LOG_INFO << "complete packet id=" << packet->id << " at node=" << node_id
              << " cycle=" << cycle;
@@ -476,6 +481,31 @@ void TestManager::AdvanceOneToAllSource()
     }
 }
 
+bool TestManager::IsComplete() const
+{
+    return issued_packets_ == generated_packets_ &&
+           completed_packets_ == generated_packets_ &&
+           issued_by_id_.empty();
+}
+
+bool TestManager::IsDeadlocked(uint64_t cycle) const
+{
+    return !IsComplete() &&
+           generated_packets_ > 0 &&
+           cycle > last_progress_cycle_ &&
+           cycle - last_progress_cycle_ > kDeadlockNoProgressCycles;
+}
+
+void TestManager::ReportWatchdog(uint64_t cycle) const
+{
+    LOG_INFO << "watchdog cycle=" << cycle
+             << " generated=" << generated_packets_
+             << " issued=" << issued_packets_
+             << " completed=" << completed_packets_
+             << " inflight=" << InflightPacketCount()
+             << " cycles_since_progress=" << (cycle >= last_progress_cycle_ ? cycle - last_progress_cycle_ : 0);
+}
+
 void TestManager::ReportStat() const
 {
     Reporter::ReportTitle("TestManager");
@@ -484,6 +514,7 @@ void TestManager::ReportStat() const
     Reporter::ReportVal("issued_packets", issued_packets_);
     Reporter::ReportVal("completed_packets", completed_packets_);
     Reporter::ReportVal("inflight_packets", static_cast<uint64_t>(issued_by_id_.size()));
+    Reporter::ReportVal("last_progress_cycle", last_progress_cycle_);
     Reporter::ReportVal("active_one_to_all_source", static_cast<uint64_t>(active_one_to_all_source_));
 }
 

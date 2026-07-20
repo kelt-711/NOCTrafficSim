@@ -71,6 +71,8 @@ Repeated hotspot example:
 
 Basic config validation runs before test generation. Invalid mesh size, link latency, buffer depth, max cycles, routing algorithm, traffic pattern, coordinates, packet count, traffic duration, or injection rate fail at startup with an error.
 
+During simulation, `SimSys` prints a watchdog line every 10,000 cycles with generated, issued, completed, and inflight packet counts. The run exits when all generated packets have been issued and completed. If no packet is issued or completed for more than 5,000 cycles, the run reports deadlock and exits.
+
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.
 
 ## Windows Build and Run
