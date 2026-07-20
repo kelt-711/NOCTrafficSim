@@ -77,6 +77,53 @@ By default, final statistics are printed to stdout. Set `simtop.report_to_file=t
 
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.
 
+## SimQueue
+
+`SimQueue<T>` is the basic latency queue for module-to-module communication. It has one write queue and one read queue. Data written in the current cycle is first placed in the write queue, then moves to the read queue after the configured latency has elapsed in `Work()`.
+
+The default latency is one cycle:
+
+```cpp
+NocSim::SimQueue<PacketPtr> q;
+q.Write(packet);   // cycle t: write side only
+q.Work();          // cycle t + 1: packet becomes readable
+```
+
+Latency and capacity can be configured:
+
+```cpp
+NocSim::SimQueue<PacketPtr> link_q(3);  // 3-cycle write-to-read latency
+link_q.InitMaxSize(2);                  // two-entry total capacity
+link_q.SetLatency(5);                   // update default latency
+link_q.WriteWithLatency(7, packet);     // per-write latency override
+```
+
+Backpressure should be checked before writing. For normal finite buffers, use `Full()` because it considers both the read queue and the write queue:
+
+```cpp
+if (!out_q.Full()) {
+    out_q.Write(packet);
+} else {
+    // Stall and keep the packet in the input queue.
+}
+```
+
+If a specific model wants to allow at most one pending write-side entry per cycle, check the write side explicitly:
+
+```cpp
+if (out_q.SizeW() < 1 && !out_q.Full()) {
+    out_q.Write(packet);
+}
+```
+
+The read side is only valid when it is not empty:
+
+```cpp
+if (!in_q.Empty()) {
+    auto packet = in_q.Read();
+}
+```
+
 ## Windows Build and Run
 
 Prerequisites:
