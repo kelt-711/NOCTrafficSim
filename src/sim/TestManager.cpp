@@ -24,7 +24,7 @@ GeneratedTest OneToAllEachNodeGenerator::Generate(const SimTopConfig& config)
     if (config.mesh_size == 0) {
         throw std::invalid_argument("mesh_size must be greater than 0");
     }
-
+    // Test
     GeneratedTest test;
     test.name = "one_to_all_each_node";
 
