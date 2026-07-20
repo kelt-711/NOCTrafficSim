@@ -6,7 +6,7 @@ max_cycles = 100000
 
 routing_algorithm = "xy"
 
-traffic_pattern = "one_to_all_each_node"
+workload = "one_to_all_each_node"
 traffic_source = [0, 0]
 traffic_destination = [3, 3]
 packet_count = 1

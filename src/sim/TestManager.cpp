@@ -22,20 +22,20 @@ uint32_t NodeCount(const SimTopConfig& config)
     return config.mesh_size * config.mesh_size;
 }
 
-bool IsRandomUniformTraffic(const std::string& traffic_pattern)
+bool IsRandomUniformWorkload(const std::string& workload)
 {
-    return traffic_pattern == "random_uniform_low" ||
-           traffic_pattern == "random_uniform_high" ||
-           traffic_pattern == "random_uniform";
+    return workload == "random_uniform_low" ||
+           workload == "random_uniform_high" ||
+           workload == "random_uniform";
 }
 
-bool IsSupportedTrafficPattern(const std::string& traffic_pattern)
+bool IsSupportedWorkload(const std::string& workload)
 {
-    return traffic_pattern == "one_to_all_each_node" ||
-           traffic_pattern == "all_to_all_one_shot" ||
-           traffic_pattern == "repeated_all_to_all" ||
-           traffic_pattern == "repeated_hotspot" ||
-           IsRandomUniformTraffic(traffic_pattern);
+    return workload == "one_to_all_each_node" ||
+           workload == "all_to_all_one_shot" ||
+           workload == "repeated_all_to_all" ||
+           workload == "repeated_hotspot" ||
+           IsRandomUniformWorkload(workload);
 }
 
 void ValidateCoord(const SimTopConfig& config, const CoordConfig& coord, const std::string& name)
@@ -71,8 +71,8 @@ void ValidateConfig(const SimTopConfig& config)
     if (config.routing_algorithm != "xy") {
         throw std::invalid_argument("unsupported routing_algorithm: " + config.routing_algorithm);
     }
-    if (!IsSupportedTrafficPattern(config.traffic_pattern)) {
-        throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config.traffic_pattern);
+    if (!IsSupportedWorkload(config.workload)) {
+        throw std::invalid_argument("unsupported workload for TestManager: " + config.workload);
     }
 
     ValidateCoord(config, config.traffic_source, "traffic_source");
@@ -91,10 +91,10 @@ void ValidateConfig(const SimTopConfig& config)
     }
 
     const uint32_t nodes = NodeCount(config);
-    if ((IsRandomUniformTraffic(config.traffic_pattern) ||
-         config.traffic_pattern == "repeated_hotspot") &&
+    if ((IsRandomUniformWorkload(config.workload) ||
+         config.workload == "repeated_hotspot") &&
         nodes < 2) {
-        throw std::invalid_argument(config.traffic_pattern + " requires at least two nodes");
+        throw std::invalid_argument(config.workload + " requires at least two nodes");
     }
 }
 
@@ -244,7 +244,7 @@ GeneratedTest RandomUniformGenerator::Generate(const SimTopConfig& config)
     }
 
     GeneratedTest test;
-    test.name = config.traffic_pattern;
+    test.name = config.workload;
 
     std::mt19937_64 rng(config.random_seed);
     std::bernoulli_distribution inject(config.injection_rate);
@@ -347,23 +347,23 @@ void TestManager::Generate()
 
 std::unique_ptr<TestGenerator> TestManager::MakeGenerator() const
 {
-    if (config_->traffic_pattern == "one_to_all_each_node") {
+    if (config_->workload == "one_to_all_each_node") {
         return std::make_unique<OneToAllEachNodeGenerator>();
     }
-    if (config_->traffic_pattern == "all_to_all_one_shot") {
+    if (config_->workload == "all_to_all_one_shot") {
         return std::make_unique<AllToAllOneShotGenerator>();
     }
-    if (config_->traffic_pattern == "repeated_all_to_all") {
+    if (config_->workload == "repeated_all_to_all") {
         return std::make_unique<RepeatedAllToAllGenerator>();
     }
-    if (IsRandomUniformTraffic(config_->traffic_pattern)) {
+    if (IsRandomUniformWorkload(config_->workload)) {
         return std::make_unique<RandomUniformGenerator>();
     }
-    if (config_->traffic_pattern == "repeated_hotspot") {
+    if (config_->workload == "repeated_hotspot") {
         return std::make_unique<RepeatedHotspotGenerator>();
     }
 
-    throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config_->traffic_pattern);
+    throw std::invalid_argument("unsupported workload for TestManager: " + config_->workload);
 }
 
 void TestManager::Reset()

@@ -47,29 +47,29 @@ The initial test generator supports:
 Select the test at runtime:
 
 ```bash
-./build/bin/noc_sim -s simtop.traffic_pattern=all_to_all_one_shot --log-level debug
+./build/bin/noc_sim -s simtop.workload=all_to_all_one_shot --log-level debug
 ```
 
 Repeated all-to-all example:
 
 ```bash
-./build/bin/noc_sim -s simtop.traffic_pattern=repeated_all_to_all -s simtop.packet_count=10 --log-level debug
+./build/bin/noc_sim -s simtop.workload=repeated_all_to_all -s simtop.packet_count=10 --log-level debug
 ```
 
 Random uniform examples:
 
 ```bash
-./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_low -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.01 -s simtop.random_seed=1 --log-level debug
-./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_high -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.20 -s simtop.random_seed=1 --log-level debug
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.workload=random_uniform_low -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.01 -s simtop.random_seed=1 --log-level debug
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.workload=random_uniform_high -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.20 -s simtop.random_seed=1 --log-level debug
 ```
 
 Repeated hotspot example:
 
 ```bash
-./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=repeated_hotspot -s simtop.traffic_destination=3:3 -s simtop.packet_count=100 --log-level debug
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.workload=repeated_hotspot -s simtop.traffic_destination=3:3 -s simtop.packet_count=100 --log-level debug
 ```
 
-Basic config validation runs before test generation. Invalid mesh size, link latency, max cycles, routing algorithm, traffic pattern, coordinates, packet count, traffic duration, or injection rate fail at startup with an error.
+Basic config validation runs before test generation. Invalid mesh size, link latency, max cycles, routing algorithm, workload, coordinates, packet count, traffic duration, or injection rate fail at startup with an error.
 
 During simulation, `SimSys` prints a watchdog line every 10,000 cycles with generated, issued, completed, and inflight packet counts. The run exits when all generated packets have been issued and completed. If no packet is issued or completed for more than 5,000 cycles, the run reports deadlock and exits.
 
