@@ -22,10 +22,10 @@ Log verbosity can be selected at runtime:
 ```
 
 Supported levels are `detail`, `debug`, `info`, `warn`, `error`, `fatal`, `event`, and `none`.
-Logs can also be mirrored to a file:
+Logs can be redirected with the shell:
 
 ```bash
-./build/bin/mesh_sim --log-level debug --log-file results/mesh_sim.log
+./build/bin/mesh_sim --log-level debug > results/mesh_sim.log
 ```
 
 TOML defaults can be overridden at runtime with repeated `-s simtop.field=value` options:

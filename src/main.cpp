@@ -42,14 +42,12 @@ MeshSim::LogLevel ParseLogLevel(const std::string& level)
 
 struct CommandLineArgs {
     std::vector<std::string> config_overrides;
-    std::string log_file;
 };
 
 void PrintUsage(const char* program)
 {
     LOG_ERROR << "usage: " << program
-              << " [-s <simtop.field=value>] [--log-level <detail|debug|info|warn|error|fatal|event|none>]"
-              << " [--log-file <path>]";
+              << " [-s <simtop.field=value>] [--log-level <detail|debug|info|warn|error|fatal|event|none>]";
 }
 
 CommandLineArgs ParseArgs(int argc, char** argv)
@@ -75,13 +73,6 @@ CommandLineArgs ParseArgs(int argc, char** argv)
             MeshSim::LoggerManager::ResetLevel(ParseLogLevel(argv[++i]));
             continue;
         }
-        if (arg == "--log-file") {
-            if (i + 1 >= argc) {
-                throw std::invalid_argument(arg + " requires a file path");
-            }
-            args.log_file = argv[++i];
-            continue;
-        }
         throw std::invalid_argument("unknown argument: " + arg);
     }
     return args;
@@ -93,9 +84,6 @@ int main(int argc, char** argv)
 {
     try {
         const CommandLineArgs args = ParseArgs(argc, argv);
-        if (!args.log_file.empty()) {
-            MeshSim::LoggerManager::FileLoggerRegister(args.log_file, false);
-        }
 
         auto config = std::make_shared<MeshSim::SimTopConfig>();
         auto config_inputs = std::make_shared<MeshSim::ConfigInput>();
