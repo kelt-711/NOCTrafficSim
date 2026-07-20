@@ -1,6 +1,8 @@
 #include "sim/TestManager.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <random>
 #include <stdexcept>
 #include <utility>
@@ -16,6 +18,85 @@ namespace {
 uint32_t NodeCount(const SimTopConfig& config)
 {
     return config.mesh_size * config.mesh_size;
+}
+
+bool IsRandomUniformTraffic(const std::string& traffic_pattern)
+{
+    return traffic_pattern == "random_uniform_low" ||
+           traffic_pattern == "random_uniform_high" ||
+           traffic_pattern == "random_uniform";
+}
+
+bool IsSupportedTrafficPattern(const std::string& traffic_pattern)
+{
+    return traffic_pattern == "one_to_all_each_node" ||
+           traffic_pattern == "all_to_all_one_shot" ||
+           traffic_pattern == "repeated_all_to_all" ||
+           traffic_pattern == "repeated_hotspot" ||
+           IsRandomUniformTraffic(traffic_pattern);
+}
+
+void ValidateCoord(const SimTopConfig& config, const CoordConfig& coord, const std::string& name)
+{
+    if (coord.x >= config.mesh_size || coord.y >= config.mesh_size) {
+        throw std::invalid_argument(name + " is outside mesh");
+    }
+}
+
+uint32_t CoordToNodeId(const SimTopConfig& config, const CoordConfig& coord)
+{
+    ValidateCoord(config, coord, "coordinate");
+    return coord.y * config.mesh_size + coord.x;
+}
+
+void ValidateConfig(const SimTopConfig& config)
+{
+    if (config.mesh_size == 0) {
+        throw std::invalid_argument("mesh_size must be greater than 0");
+    }
+    if (config.mesh_size > std::numeric_limits<uint16_t>::max()) {
+        throw std::invalid_argument("mesh_size is too large");
+    }
+    if (config.x_link_latency == 0) {
+        throw std::invalid_argument("x_link_latency must be greater than 0");
+    }
+    if (config.y_link_latency == 0) {
+        throw std::invalid_argument("y_link_latency must be greater than 0");
+    }
+    if (config.buffer_depth == 0) {
+        throw std::invalid_argument("buffer_depth must be greater than 0");
+    }
+    if (config.max_cycles == 0) {
+        throw std::invalid_argument("max_cycles must be greater than 0");
+    }
+    if (config.routing_algorithm != "xy") {
+        throw std::invalid_argument("unsupported routing_algorithm: " + config.routing_algorithm);
+    }
+    if (!IsSupportedTrafficPattern(config.traffic_pattern)) {
+        throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config.traffic_pattern);
+    }
+
+    ValidateCoord(config, config.traffic_source, "traffic_source");
+    ValidateCoord(config, config.traffic_destination, "traffic_destination");
+
+    if (config.packet_count == 0) {
+        throw std::invalid_argument("packet_count must be greater than 0");
+    }
+    if (config.traffic_duration == 0) {
+        throw std::invalid_argument("traffic_duration must be greater than 0");
+    }
+    if (!std::isfinite(config.injection_rate) ||
+        config.injection_rate < 0.0 ||
+        config.injection_rate > 1.0) {
+        throw std::invalid_argument("injection_rate must be in [0.0, 1.0]");
+    }
+
+    const uint32_t nodes = NodeCount(config);
+    if ((IsRandomUniformTraffic(config.traffic_pattern) ||
+         config.traffic_pattern == "repeated_hotspot") &&
+        nodes < 2) {
+        throw std::invalid_argument(config.traffic_pattern + " requires at least two nodes");
+    }
 }
 
 } // namespace
@@ -201,6 +282,52 @@ GeneratedTest RandomUniformGenerator::Generate(const SimTopConfig& config)
     return test;
 }
 
+GeneratedTest RepeatedHotspotGenerator::Generate(const SimTopConfig& config)
+{
+    if (config.mesh_size == 0) {
+        throw std::invalid_argument("mesh_size must be greater than 0");
+    }
+    if (config.packet_count == 0) {
+        throw std::invalid_argument("packet_count must be greater than 0 for repeated_hotspot");
+    }
+
+    const uint32_t nodes = NodeCount(config);
+    if (nodes < 2) {
+        throw std::invalid_argument("repeated_hotspot requires at least two nodes");
+    }
+
+    GeneratedTest test;
+    test.name = "repeated_hotspot";
+
+    const uint32_t hotspot = CoordToNodeId(config, config.traffic_destination);
+    uint64_t next_id = 0;
+    test.packets.reserve(static_cast<size_t>((nodes - 1) * config.packet_count));
+
+    for (uint64_t repeat = 0; repeat < config.packet_count; ++repeat) {
+        const uint64_t cycle = config.injection_cycle + repeat;
+        for (uint32_t src = 0; src < nodes; ++src) {
+            if (src == hotspot) {
+                continue;
+            }
+
+            auto packet = std::make_shared<Packet>();
+            packet->id = next_id++;
+            packet->src = src;
+            packet->dst = hotspot;
+            packet->create_cycle = cycle;
+            packet->ready_cycle = cycle;
+            packet->test_name = test.name;
+            packet->path.push_back(src);
+            LOG_DEBUG << "generate packet id=" << packet->id << " test=" << packet->test_name
+                      << " repeat=" << repeat << " src=" << packet->src
+                      << " dst=" << packet->dst << " ready_cycle=" << packet->ready_cycle;
+            test.packets.push_back(std::move(packet));
+        }
+    }
+
+    return test;
+}
+
 TestManager::TestManager(SimSys* sim, std::shared_ptr<const SimTopConfig> config)
     : sim_(sim), config_(std::move(config))
 {
@@ -210,6 +337,7 @@ TestManager::TestManager(SimSys* sim, std::shared_ptr<const SimTopConfig> config
 
 void TestManager::Generate()
 {
+    ValidateConfig(*config_);
     auto generator = MakeGenerator();
     generated_test_ = generator->Generate(*config_);
     generated_packets_ = static_cast<uint64_t>(generated_test_.packets.size());
@@ -229,10 +357,11 @@ std::unique_ptr<TestGenerator> TestManager::MakeGenerator() const
     if (config_->traffic_pattern == "repeated_all_to_all") {
         return std::make_unique<RepeatedAllToAllGenerator>();
     }
-    if (config_->traffic_pattern == "random_uniform_low" ||
-        config_->traffic_pattern == "random_uniform_high" ||
-        config_->traffic_pattern == "random_uniform") {
+    if (IsRandomUniformTraffic(config_->traffic_pattern)) {
         return std::make_unique<RandomUniformGenerator>();
+    }
+    if (config_->traffic_pattern == "repeated_hotspot") {
+        return std::make_unique<RepeatedHotspotGenerator>();
     }
 
     throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config_->traffic_pattern);

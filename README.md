@@ -42,6 +42,7 @@ The initial test generator supports:
 - `all_to_all_one_shot`: all sources become active from the same start cycle; each source has one packet for every other node.
 - `repeated_all_to_all`: repeats `all_to_all_one_shot`; `simtop.packet_count` selects the repeat count.
 - `random_uniform_low`, `random_uniform_high`, or `random_uniform`: each cycle and node independently generates a packet with `simtop.injection_rate`; `simtop.traffic_duration` selects the generation window.
+- `repeated_hotspot`: every non-hotspot node repeatedly sends to `simtop.traffic_destination`; `simtop.packet_count` selects the repeat count.
 
 Select the test at runtime:
 
@@ -61,6 +62,14 @@ Random uniform examples:
 ./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_low -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.01 -s simtop.random_seed=1 --log-level debug
 ./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_high -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.20 -s simtop.random_seed=1 --log-level debug
 ```
+
+Repeated hotspot example:
+
+```bash
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=repeated_hotspot -s simtop.traffic_destination=3:3 -s simtop.packet_count=100 --log-level debug
+```
+
+Basic config validation runs before test generation. Invalid mesh size, link latency, buffer depth, max cycles, routing algorithm, traffic pattern, coordinates, packet count, traffic duration, or injection rate fail at startup with an error.
 
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
+#include <cmath>
 #include <functional>
 #include <iostream>
 #include <map>
@@ -69,12 +71,25 @@ public:
 
     virtual uint64_t ParseInteger(const std::string& value) final
     {
-        return std::stoull(value, nullptr, 0);
+        if (value.empty() || value.front() == '-') {
+            throw std::invalid_argument("invalid integer config value: " + value);
+        }
+        size_t parsed = 0;
+        const uint64_t result = std::stoull(value, &parsed, 0);
+        if (parsed != value.size()) {
+            throw std::invalid_argument("invalid integer config value: " + value);
+        }
+        return result;
     }
 
     virtual double ParseDouble(const std::string& value) final
     {
-        return std::stod(value);
+        size_t parsed = 0;
+        const double result = std::stod(value, &parsed);
+        if (parsed != value.size() || !std::isfinite(result)) {
+            throw std::invalid_argument("invalid double config value: " + value);
+        }
+        return result;
     }
 
     virtual bool ParseBoolean(const std::string& value) final
