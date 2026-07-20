@@ -73,7 +73,7 @@ def write_config(path):
 #include <cstdint>
 #include <string>
 
-#include "sim/Config.h"
+#include "Config.h"
 
 namespace MeshSim {{
 

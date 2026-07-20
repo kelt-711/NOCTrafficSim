@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "simtop_config.h"
-#include "sim/ConfigInput.h"
+#include "ConfigInput.h"
 #include "sim/Log.h"
 #include "sim/SimSys.h"
 
@@ -108,9 +108,9 @@ int main(int argc, char** argv)
         sim.Run();
         sim.ReportStat();
 
-        LOG_INFO << "mesh_sim skeleton ran " << sim.cycles << " cycles";
+        LOG_INFO << "noc_sim skeleton ran " << sim.cycles << " cycles";
     } catch (const std::exception& err) {
-        LOG_ERROR << "mesh_sim error: " << err.what();
+        LOG_ERROR << "noc_sim error: " << err.what();
         return 1;
     }
     return 0;

@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "sim/ConfigInput.h"
+#include "ConfigInput.h"
 
 namespace MeshSim {
 

@@ -12,26 +12,26 @@ cmake --build build
 ## Run
 
 ```bash
-./build/bin/mesh_sim
+./build/bin/noc_sim
 ```
 
 Log verbosity can be selected at runtime:
 
 ```bash
-./build/bin/mesh_sim --log-level debug
+./build/bin/noc_sim --log-level debug
 ```
 
 Supported levels are `detail`, `debug`, `info`, `warn`, `error`, `fatal`, `event`, and `none`.
 Logs can be redirected with the shell:
 
 ```bash
-./build/bin/mesh_sim --log-level debug > results/mesh_sim.log
+./build/bin/noc_sim --log-level debug > results/noc_sim.log
 ```
 
 TOML defaults can be overridden at runtime with repeated `-s simtop.field=value` options:
 
 ```bash
-./build/bin/mesh_sim -s simtop.mesh_size=8 -s simtop.injection_cycle=10 --log-level debug
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.injection_cycle=10 --log-level debug
 ```
 
 Coordinate values use `x:y`, for example `-s simtop.traffic_source=0:0`.
@@ -44,7 +44,7 @@ The initial test generator supports:
 Select the test at runtime:
 
 ```bash
-./build/bin/mesh_sim -s simtop.traffic_pattern=all_to_all_one_shot --log-level debug
+./build/bin/noc_sim -s simtop.traffic_pattern=all_to_all_one_shot --log-level debug
 ```
 
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.
@@ -67,23 +67,27 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 
 # Run.
-.\build\bin\Release\mesh_sim.exe
+.\build\bin\Release\noc_sim.exe
 ```
 
-MinGW or Ninja:
+MinGW Makefiles:
 
 ```powershell
-# Configure with CMake.
-cmake -S . -B build -G "Ninja"
+# Create and enter the build directory.
+mkdir build
+cd build
 
-# Compile with CMake.
-cmake --build build
+# Configure with CMake.
+cmake -G "MinGW Makefiles" ..
+
+# Compile with MinGW make.
+mingw32-make.exe -j
 
 # Run.
-.\build\bin\mesh_sim.exe
+.\bin\noc_sim.exe
 ```
 
-The TOML file is not passed at runtime. CMake runs `tools/gen_configs.py` during the build and generates same-named `.h` and `.cpp` files from the TOML file; `mesh_sim.exe` uses the compiled `SimTopConfig` class.
+The TOML file is not passed at runtime. CMake runs `tools/gen_configs.py` during the build and generates same-named `.h` and `.cpp` files from the TOML file; `noc_sim.exe` uses the compiled `SimTopConfig` class.
 
 ## Current Scope
 
