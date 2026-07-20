@@ -7,8 +7,16 @@
 
 namespace NocSim {
 
+constexpr int REPORT_TOTAL_WIDTH = 60;
+constexpr int REPORT_NAME_WIDTH = 50;
+constexpr int REPORT_VAL_WIDTH = 10;
+constexpr int REPORT_PCT_WIDTH = 7;
+
 class Reporter {
 public:
+    static constexpr int float_prec = 2;
+    static constexpr int base_percent = 100;
+
     Reporter() = default;
 
     std::streambuf* ReportSetOutStreamFile(const std::string& file_name);

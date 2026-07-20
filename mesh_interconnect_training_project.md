@@ -250,7 +250,7 @@ injection_wait = inject_cycle - create_cycle
 | F06 | repeated_hotspot_with_fault | 对应 T06；多个 source 重复发往同一个非坏点热点 destination，坏点布置在热点附近但保留可达绕行路径 | 热点和绕行路径相关统计显著升高；packet 最终 delivered 或按 max_cycles timeout；路径不经过坏点 |
 | F07 | config_validation_with_fault | 对应 T07；非法坏点坐标、重复坏点、坏点隔离全部目的、坏点覆盖全部节点、非法 routing/fault 组合 | 构建或启动时报清晰错误，或对合法但不可达的 packet 给出 `unreachable`；不能 silent fallback |
 | F08 | latency_sweep_with_fault | 在固定 all-to-all 或 random_uniform workload 上保持同一组 `failed_nodes`，分别设置不同 `x_link_latency/y_link_latency` | 可达 packet 的平均 latency 随 link latency 增大而增大；绕行选择和 hop 数在同一坏点配置下保持自洽；delivered packet 不经过坏点 |
-| F09 | buffer_sweep_with_fault | 在固定 all-to-all 或 hotspot workload 上保持同一组 `failed_nodes`，分别设置不同 `buffer_depth` | 小 buffer 下 stall/backpressure/latency 上升；无 silent drop；失败分类不受 buffer 配置影响 |
+| F09 | buffer_sweep_with_fault | 在固定 all-to-all 或 hotspot workload 上保持同一组 `failed_nodes`，分别设置不同 router buffer 配置 | 小 buffer 下 stall/backpressure/latency 上升；无 silent drop；失败分类不受 buffer 配置影响 |
 | F10 | timeout_guard_with_fault | 使用高负载、绕行压力坏点配置，并故意设置较小 `max_cycles` | 未完成 packet 标记 timeout；已完成 packet 统计不被破坏；坏点 src/dst 和不可达 packet 仍给出明确失败原因 |
 
 第二阶段通过条件：F01-F10 全部通过。统计中必须能区分 delivered、source_failed、destination_failed、unreachable、timeout、ttl_expired，并能按 packet 输出实际 path 以证明 delivered packet 没有经过坏点。
@@ -355,7 +355,6 @@ timeout
 size = 8
 x_link_latency = 1
 y_link_latency = 2
-buffer_depth = 8
 max_cycles = 10000
 
 [Routing]
@@ -399,7 +398,6 @@ packet_trace = true
 | --- | --- |
 | `Network.size` | `>= 1`，第一阶段验收使用 8 |
 | `x_link_latency/y_link_latency` | `>= 1` |
-| `buffer_depth` | `>= 1` |
 | `max_cycles` | `>= 1` |
 | 坐标 | 必须在 `[0, N)` 范围内 |
 | failed node | 必须在 `[0, N)` 范围内 |

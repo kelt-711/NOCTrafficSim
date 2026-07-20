@@ -2,7 +2,6 @@
 mesh_size = 4
 x_link_latency = 1
 y_link_latency = 1
-buffer_depth = 8
 max_cycles = 100000
 
 routing_algorithm = "xy"
@@ -16,4 +15,5 @@ traffic_duration = 10000
 injection_rate = 0.01
 random_seed = 1
 
+report_to_file = false
 report_file = "results/simtop_config.report"

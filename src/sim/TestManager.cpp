@@ -65,9 +65,6 @@ void ValidateConfig(const SimTopConfig& config)
     if (config.y_link_latency == 0) {
         throw std::invalid_argument("y_link_latency must be greater than 0");
     }
-    if (config.buffer_depth == 0) {
-        throw std::invalid_argument("buffer_depth must be greater than 0");
-    }
     if (config.max_cycles == 0) {
         throw std::invalid_argument("max_cycles must be greater than 0");
     }
@@ -515,7 +512,6 @@ void TestManager::ReportStat() const
     Reporter::ReportVal("completed_packets", completed_packets_);
     Reporter::ReportVal("inflight_packets", static_cast<uint64_t>(issued_by_id_.size()));
     Reporter::ReportVal("last_progress_cycle", last_progress_cycle_);
-    Reporter::ReportVal("active_one_to_all_source", static_cast<uint64_t>(active_one_to_all_source_));
 }
 
 } // namespace NocSim

@@ -92,7 +92,7 @@ void SimSys::Run(uint64_t max_cycles)
 void SimSys::ReportStat()
 {
     std::streambuf* old = nullptr;
-    if (!config_->report_file.empty()) {
+    if (config_->report_to_file && !config_->report_file.empty()) {
         const std::filesystem::path report_path(config_->report_file);
         if (report_path.has_parent_path()) {
             std::filesystem::create_directories(report_path.parent_path());
@@ -109,7 +109,6 @@ void SimSys::ReportStat()
     Reporter::ReportVal("mesh_size", static_cast<uint64_t>(config_->mesh_size));
     Reporter::ReportVal("x_link_latency", static_cast<uint64_t>(config_->x_link_latency));
     Reporter::ReportVal("y_link_latency", static_cast<uint64_t>(config_->y_link_latency));
-    Reporter::ReportVal("buffer_depth", static_cast<uint64_t>(config_->buffer_depth));
 
     if (test_manager_ != nullptr) {
         test_manager_->ReportStat();
