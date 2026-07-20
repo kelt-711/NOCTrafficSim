@@ -1,6 +1,7 @@
 #include "sim/TestManager.h"
 
 #include <algorithm>
+#include <random>
 #include <stdexcept>
 #include <utility>
 
@@ -145,6 +146,61 @@ GeneratedTest RepeatedAllToAllGenerator::Generate(const SimTopConfig& config)
     return test;
 }
 
+GeneratedTest RandomUniformGenerator::Generate(const SimTopConfig& config)
+{
+    if (config.mesh_size == 0) {
+        throw std::invalid_argument("mesh_size must be greater than 0");
+    }
+    if (config.traffic_duration == 0) {
+        throw std::invalid_argument("traffic_duration must be greater than 0 for random uniform traffic");
+    }
+    if (config.injection_rate < 0.0 || config.injection_rate > 1.0) {
+        throw std::invalid_argument("injection_rate must be in [0.0, 1.0] for random uniform traffic");
+    }
+
+    const uint32_t nodes = NodeCount(config);
+    if (nodes < 2) {
+        throw std::invalid_argument("random uniform traffic requires at least two nodes");
+    }
+
+    GeneratedTest test;
+    test.name = config.traffic_pattern;
+
+    std::mt19937_64 rng(config.random_seed);
+    std::bernoulli_distribution inject(config.injection_rate);
+    std::uniform_int_distribution<uint32_t> dst_index_dist(0, nodes - 2);
+
+    uint64_t next_id = 0;
+    for (uint64_t offset = 0; offset < config.traffic_duration; ++offset) {
+        const uint64_t cycle = config.injection_cycle + offset;
+        for (uint32_t src = 0; src < nodes; ++src) {
+            if (!inject(rng)) {
+                continue;
+            }
+
+            uint32_t dst = dst_index_dist(rng);
+            if (dst >= src) {
+                ++dst;
+            }
+
+            auto packet = std::make_shared<Packet>();
+            packet->id = next_id++;
+            packet->src = src;
+            packet->dst = dst;
+            packet->create_cycle = cycle;
+            packet->ready_cycle = cycle;
+            packet->test_name = test.name;
+            packet->path.push_back(src);
+            LOG_DEBUG << "generate packet id=" << packet->id << " test=" << packet->test_name
+                      << " src=" << packet->src << " dst=" << packet->dst
+                      << " ready_cycle=" << packet->ready_cycle;
+            test.packets.push_back(std::move(packet));
+        }
+    }
+
+    return test;
+}
+
 TestManager::TestManager(SimSys* sim, std::shared_ptr<const SimTopConfig> config)
     : sim_(sim), config_(std::move(config))
 {
@@ -172,6 +228,11 @@ std::unique_ptr<TestGenerator> TestManager::MakeGenerator() const
     }
     if (config_->traffic_pattern == "repeated_all_to_all") {
         return std::make_unique<RepeatedAllToAllGenerator>();
+    }
+    if (config_->traffic_pattern == "random_uniform_low" ||
+        config_->traffic_pattern == "random_uniform_high" ||
+        config_->traffic_pattern == "random_uniform") {
+        return std::make_unique<RandomUniformGenerator>();
     }
 
     throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config_->traffic_pattern);

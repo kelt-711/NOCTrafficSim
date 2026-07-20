@@ -41,6 +41,7 @@ The initial test generator supports:
 - `one_to_all_each_node`: sources are selected one by one; each source sends one packet to every other node.
 - `all_to_all_one_shot`: all sources become active from the same start cycle; each source has one packet for every other node.
 - `repeated_all_to_all`: repeats `all_to_all_one_shot`; `simtop.packet_count` selects the repeat count.
+- `random_uniform_low`, `random_uniform_high`, or `random_uniform`: each cycle and node independently generates a packet with `simtop.injection_rate`; `simtop.traffic_duration` selects the generation window.
 
 Select the test at runtime:
 
@@ -52,6 +53,13 @@ Repeated all-to-all example:
 
 ```bash
 ./build/bin/noc_sim -s simtop.traffic_pattern=repeated_all_to_all -s simtop.packet_count=10 --log-level debug
+```
+
+Random uniform examples:
+
+```bash
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_low -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.01 -s simtop.random_seed=1 --log-level debug
+./build/bin/noc_sim -s simtop.mesh_size=8 -s simtop.traffic_pattern=random_uniform_high -s simtop.traffic_duration=10000 -s simtop.injection_rate=0.20 -s simtop.random_seed=1 --log-level debug
 ```
 
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.

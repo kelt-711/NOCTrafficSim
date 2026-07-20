@@ -72,6 +72,11 @@ public:
         return std::stoull(value, nullptr, 0);
     }
 
+    virtual double ParseDouble(const std::string& value) final
+    {
+        return std::stod(value);
+    }
+
     virtual bool ParseBoolean(const std::string& value) final
     {
         if (value == "false") {
@@ -94,6 +99,11 @@ public:
     }
 
     virtual std::string ParameterToStr(uint64_t parameter) final
+    {
+        return std::to_string(parameter);
+    }
+
+    virtual std::string ParameterToStr(double parameter) final
     {
         return std::to_string(parameter);
     }

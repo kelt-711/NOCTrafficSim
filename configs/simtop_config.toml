@@ -12,6 +12,8 @@ traffic_source = [0, 0]
 traffic_destination = [3, 3]
 packet_count = 1
 injection_cycle = 0
+traffic_duration = 10000
+injection_rate = 0.01
 random_seed = 1
 
 report_file = "results/simtop_config.report"

@@ -33,6 +33,8 @@ def gen_field_line(name, value):
         return f"    bool {name} = {'true' if value else 'false'};\n"
     if isinstance(value, int):
         return f"    uint64_t {name} = {int(value)};\n"
+    if isinstance(value, float):
+        return f"    double {name} = {value};\n"
     if isinstance(value, list):
         if len(value) != 2 or not all(isinstance(item, int) for item in value):
             raise ValueError(f"{name} must be a two-integer coordinate array")
@@ -47,6 +49,8 @@ def parse_suffix(value):
         return "Boolean"
     if isinstance(value, int):
         return "Integer"
+    if isinstance(value, float):
+        return "Double"
     if isinstance(value, list):
         return "Coord"
     raise ValueError(f"unsupported config value: {value!r}")
