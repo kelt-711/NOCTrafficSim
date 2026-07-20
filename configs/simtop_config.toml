@@ -1,0 +1,17 @@
+[SimTop]
+mesh_size = 4
+x_link_latency = 1
+y_link_latency = 1
+buffer_depth = 8
+max_cycles = 100
+
+routing_algorithm = "xy"
+
+traffic_pattern = "one_to_all_each_node"
+traffic_source = [0, 0]
+traffic_destination = [3, 3]
+packet_count = 1
+injection_cycle = 0
+random_seed = 1
+
+report_file = "results/simtop_config.report"

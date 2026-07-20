@@ -29,6 +29,11 @@ void Reporter::ReportTitle(const std::string& title)
     std::cout << "\n[" << title << "]\n";
 }
 
+void Reporter::ReportVal(const std::string& name, const std::string& value)
+{
+    std::cout << std::left << std::setw(42) << name << value << '\n';
+}
+
 void Reporter::ReportVal(const std::string& name, uint64_t value)
 {
     std::cout << std::left << std::setw(42) << name << value << '\n';
@@ -52,4 +57,3 @@ void Reporter::ReportAvg(const std::string& name, uint64_t numerator, uint64_t d
 }
 
 } // namespace MeshSim
-

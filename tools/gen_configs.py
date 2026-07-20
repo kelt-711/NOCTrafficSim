@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import pathlib
+
 try:
     import tomllib
 except ModuleNotFoundError:
@@ -13,40 +14,75 @@ else:
         with open(path, "rb") as f:
             return tomllib.load(f)
 
-def coord_expr(value):
-    if not isinstance(value, list) or len(value) != 2:
-        raise ValueError("coordinate must be a two-element array")
-    return f"CoordConfig{{{int(value[0])}U, {int(value[1])}U}}"
-
 
 def cpp_string(value):
     return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def class_name_from_toml(data):
+    if len(data.keys()) != 1:
+        raise ValueError("config TOML must contain exactly one section")
+    section = next(iter(data.keys()))
+    return section, f"{section}Config"
+
+
+def gen_field_line(name, value):
+    if isinstance(value, str):
+        return f"    std::string {name} = {cpp_string(value)};\n"
+    if isinstance(value, bool):
+        return f"    bool {name} = {'true' if value else 'false'};\n"
+    if isinstance(value, int):
+        return f"    uint64_t {name} = {int(value)};\n"
+    if isinstance(value, list):
+        if len(value) != 2 or not all(isinstance(item, int) for item in value):
+            raise ValueError(f"{name} must be a two-integer coordinate array")
+        return f"    CoordConfig {name} = CoordConfig{{{int(value[0])}U, {int(value[1])}U}};\n"
+    raise ValueError(f"unsupported config value for {name}: {value!r}")
+
+
+def parse_suffix(value):
+    if isinstance(value, str):
+        return "String"
+    if isinstance(value, bool):
+        return "Boolean"
+    if isinstance(value, int):
+        return "Integer"
+    if isinstance(value, list):
+        return "Coord"
+    raise ValueError(f"unsupported config value: {value!r}")
+
+
+def gen_dispatch_line(name, value):
+    return f'        {{"{name}", [&](const std::string& v) {{ {name} = Parse{parse_suffix(value)}(v); }}}},\n'
+
+
+def gen_record_line(name):
+    return f'        {{"{name}", [&]() {{ return "{name} = " + ParameterToStr({name}); }}}},\n'
+
+
 def write_config(path):
     data = load_toml(path)
-    class_name = "MeshConfig"
+    section, class_name = class_name_from_toml(data)
+    cfgs = data[section]
     config_name = path.stem
     header_name = f"{config_name}.h"
 
-    network = data.get("Network", {})
-    routing = data.get("Routing", {})
-    traffic = data.get("Traffic", {})
-    output = data.get("Output", {})
-
     h_data = f"""// generated from {path.name}
 #pragma once
+
+#include <cstdint>
+#include <string>
 
 #include "sim/Config.h"
 
 namespace MeshSim {{
 
-struct {class_name} : public SimConfig {{
+struct {class_name} : public Config {{
     {class_name}();
-}};
-
-}} // namespace MeshSim
 """
+    for key, value in cfgs.items():
+        h_data += gen_field_line(key, value)
+    h_data += f"""}};\n\n}} // namespace MeshSim\n"""
 
     cpp_data = f"""// generated from {path.name}
 #include "{header_name}"
@@ -55,26 +91,18 @@ namespace MeshSim {{
 
 {class_name}::{class_name}()
 {{
-    mesh_size = {int(network.get("size", 1))}U;
-    x_link_latency = {int(network.get("x_link_latency", 1))}U;
-    y_link_latency = {int(network.get("y_link_latency", 1))}U;
-    buffer_depth = {int(network.get("buffer_depth", 1))}U;
-    max_cycles = {int(network.get("max_cycles", 1))}ULL;
-
-    routing_algorithm = {cpp_string(routing.get("algorithm", "xy"))};
-
-    traffic_pattern = {cpp_string(traffic.get("pattern", "one_to_one"))};
-    traffic_source = {coord_expr(traffic.get("source", [0, 0]))};
-    traffic_destination = {coord_expr(traffic.get("destination", [0, 0]))};
-    packet_count = {int(traffic.get("packet_count", 0))}ULL;
-    injection_cycle = {int(traffic.get("injection_cycle", 0))}ULL;
-    random_seed = {int(traffic.get("random_seed", 1))}ULL;
-
-    report_file = {cpp_string(output.get("report_file", ""))};
-}}
-
-}} // namespace MeshSim
+    Config::prefix = "{section.lower()}";
+    Config::dispatcher = {{
 """
+    for key, value in cfgs.items():
+        cpp_data += gen_dispatch_line(key, value)
+    cpp_data += """    };
+
+    Config::recorder = {
+"""
+    for key in cfgs:
+        cpp_data += gen_record_line(key)
+    cpp_data += f"""    }};\n}}\n\n}} // namespace MeshSim\n"""
 
     h_path = path.with_suffix(".h")
     cpp_path = path.with_suffix(".cpp")

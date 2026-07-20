@@ -15,6 +15,7 @@ public:
     void ReportResetOutStreamCout(std::streambuf* old);
 
     static void ReportTitle(const std::string& title);
+    static void ReportVal(const std::string& name, const std::string& value);
     static void ReportVal(const std::string& name, uint64_t value);
     static void ReportVal(const std::string& name, double value);
     static void ReportPct(const std::string& name, uint64_t numerator, uint64_t denominator);

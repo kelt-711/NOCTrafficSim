@@ -38,9 +38,11 @@ target_include_directories(mesh_configs PUBLIC src/include configs)
 add_library(mesh_model STATIC
   src/sim/Reporter.cpp
   src/sim/SimSys.cpp
+  src/sim/TestManager.cpp
 )
 
-target_include_directories(mesh_model PUBLIC src/include)
+target_include_directories(mesh_model PUBLIC src/include configs)
+target_link_libraries(mesh_model PUBLIC mesh_configs)
 
 target_compile_options(mesh_model PRIVATE
   -Wall
@@ -50,4 +52,4 @@ target_compile_options(mesh_model PRIVATE
 
 add_executable(mesh_sim src/main.cpp)
 target_include_directories(mesh_sim PRIVATE configs)
-target_link_libraries(mesh_sim PRIVATE mesh_model mesh_configs)
+target_link_libraries(mesh_sim PRIVATE mesh_model)

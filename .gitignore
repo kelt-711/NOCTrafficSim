@@ -2,9 +2,10 @@ build/
 bin/
 lib/
 results/
+configs/*_config.h
+configs/*_config.cpp
 *.o
 *.a
 *.so
 *.dylib
 *.log
-
