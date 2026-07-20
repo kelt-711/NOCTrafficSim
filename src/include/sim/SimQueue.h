@@ -7,7 +7,7 @@
 
 #include "sim/SimObj.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 template <class T>
 class SimQueue : public SimObj {
@@ -107,4 +107,4 @@ private:
     bool stall_ = false;
 };
 
-} // namespace MeshSim
+} // namespace NocSim

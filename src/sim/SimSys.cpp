@@ -6,7 +6,7 @@
 #include "sim/Log.h"
 #include "sim/TestManager.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 void SimSys::AddModule(std::shared_ptr<SimObj> module)
 {
@@ -96,4 +96,4 @@ void SimSys::ReportStat()
     reporter_.ReportResetOutStreamCout(old);
 }
 
-} // namespace MeshSim
+} // namespace NocSim

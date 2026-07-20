@@ -5,7 +5,7 @@
 #include <iosfwd>
 #include <string>
 
-namespace MeshSim {
+namespace NocSim {
 
 class Reporter {
 public:
@@ -25,4 +25,4 @@ private:
     std::ofstream fout_;
 };
 
-} // namespace MeshSim
+} // namespace NocSim

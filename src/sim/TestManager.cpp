@@ -8,7 +8,7 @@
 #include "sim/Reporter.h"
 #include "sim/SimSys.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 namespace {
 
@@ -247,4 +247,4 @@ void TestManager::ReportStat() const
     Reporter::ReportVal("active_one_to_all_source", static_cast<uint64_t>(active_one_to_all_source_));
 }
 
-} // namespace MeshSim
+} // namespace NocSim

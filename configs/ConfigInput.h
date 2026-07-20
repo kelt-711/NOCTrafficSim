@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace MeshSim {
+namespace NocSim {
 
 struct ConfigInput {
     std::unordered_map<std::string, int> cfgMap;
@@ -32,4 +32,4 @@ struct ConfigInput {
     }
 };
 
-} // namespace MeshSim
+} // namespace NocSim

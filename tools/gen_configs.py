@@ -75,19 +75,19 @@ def write_config(path):
 
 #include "Config.h"
 
-namespace MeshSim {{
+namespace NocSim {{
 
 struct {class_name} : public Config {{
     {class_name}();
 """
     for key, value in cfgs.items():
         h_data += gen_field_line(key, value)
-    h_data += f"""}};\n\n}} // namespace MeshSim\n"""
+    h_data += f"""}};\n\n}} // namespace NocSim\n"""
 
     cpp_data = f"""// generated from {path.name}
 #include "{header_name}"
 
-namespace MeshSim {{
+namespace NocSim {{
 
 {class_name}::{class_name}()
 {{
@@ -102,7 +102,7 @@ namespace MeshSim {{
 """
     for key in cfgs:
         cpp_data += gen_record_line(key)
-    cpp_data += f"""    }};\n}}\n\n}} // namespace MeshSim\n"""
+    cpp_data += f"""    }};\n}}\n\n}} // namespace NocSim\n"""
 
     h_path = path.with_suffix(".h")
     cpp_path = path.with_suffix(".cpp")

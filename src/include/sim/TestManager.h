@@ -10,7 +10,7 @@
 #include "simtop_config.h"
 #include "sim/Packet.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 class SimSys;
 
@@ -67,4 +67,4 @@ private:
     uint32_t active_one_to_all_source_ = 0;
 };
 
-} // namespace MeshSim
+} // namespace NocSim

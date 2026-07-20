@@ -3,7 +3,7 @@
 #include <iomanip>
 #include <iostream>
 
-namespace MeshSim {
+namespace NocSim {
 
 std::streambuf* Reporter::ReportSetOutStreamFile(const std::string& file_name)
 {
@@ -56,4 +56,4 @@ void Reporter::ReportAvg(const std::string& name, uint64_t numerator, uint64_t d
     ReportVal(name, avg);
 }
 
-} // namespace MeshSim
+} // namespace NocSim

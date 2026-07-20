@@ -1,6 +1,6 @@
 #pragma once
 
-namespace MeshSim {
+namespace NocSim {
 
 class SimSys;
 
@@ -17,4 +17,4 @@ public:
 
 using SimObj = SimObject;
 
-} // namespace MeshSim
+} // namespace NocSim

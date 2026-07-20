@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace MeshSim {
+namespace NocSim {
 
 class TTYCmd {
 public:
@@ -22,7 +22,7 @@ private:
     int code_ = 0;
 };
 
-#define TTY_COLOR(n, ...) MeshSim::TTYCmd(n), ##__VA_ARGS__, MeshSim::TTYCmd(0)
+#define TTY_COLOR(n, ...) NocSim::TTYCmd(n), ##__VA_ARGS__, NocSim::TTYCmd(0)
 #define TTY_RED(...) TTY_COLOR(31, __VA_ARGS__)
 #define TTY_GREEN(...) TTY_COLOR(32, __VA_ARGS__)
 #define TTY_YELLOW(...) TTY_COLOR(33, __VA_ARGS__)
@@ -274,27 +274,27 @@ private:
     bool enable_log_ = false;
 };
 
-} // namespace MeshSim
+} // namespace NocSim
 
 #define LOG_LEVEL(lvl) \
-    if (MeshSim::LoggerManager::GetManager().level <= (lvl)) MeshSim::Logger((lvl), __func__, __LINE__)
+    if (NocSim::LoggerManager::GetManager().level <= (lvl)) NocSim::Logger((lvl), __func__, __LINE__)
 
-#define LOG_DETAIL LOG_LEVEL(MeshSim::LogLevel::DETAIL)
-#define LOG_DEBUG LOG_LEVEL(MeshSim::LogLevel::DEBUG)
+#define LOG_DETAIL LOG_LEVEL(NocSim::LogLevel::DETAIL)
+#define LOG_DEBUG LOG_LEVEL(NocSim::LogLevel::DEBUG)
 #define LOG_DE LOG_DEBUG
-#define LOG_INFO LOG_LEVEL(MeshSim::LogLevel::INFO)
-#define LOG_WARN LOG_LEVEL(MeshSim::LogLevel::WARN)
-#define LOG_ERROR LOG_LEVEL(MeshSim::LogLevel::ERROR)
-#define LOG_FATAL LOG_LEVEL(MeshSim::LogLevel::FATAL)
-#define LOG_EVENT LOG_LEVEL(MeshSim::LogLevel::EVENT)
+#define LOG_INFO LOG_LEVEL(NocSim::LogLevel::INFO)
+#define LOG_WARN LOG_LEVEL(NocSim::LogLevel::WARN)
+#define LOG_ERROR LOG_LEVEL(NocSim::LogLevel::ERROR)
+#define LOG_FATAL LOG_LEVEL(NocSim::LogLevel::FATAL)
+#define LOG_EVENT LOG_LEVEL(NocSim::LogLevel::EVENT)
 
 #define LOG_LEVEL_M(lvl, unit, stage) \
-    if (MeshSim::LoggerManager::GetManager().level <= (lvl)) MeshSim::Logger((lvl), (unit), (stage), __func__, __LINE__)
+    if (NocSim::LoggerManager::GetManager().level <= (lvl)) NocSim::Logger((lvl), (unit), (stage), __func__, __LINE__)
 
-#define LOG_DETAIL_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::DETAIL, unit, stage)
-#define LOG_DEBUG_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::DEBUG, unit, stage)
-#define LOG_INFO_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::INFO, unit, stage)
-#define LOG_WARN_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::WARN, unit, stage)
-#define LOG_ERROR_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::ERROR, unit, stage)
-#define LOG_FATAL_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::FATAL, unit, stage)
-#define LOG_EVENT_M(unit, stage) LOG_LEVEL_M(MeshSim::LogLevel::EVENT, unit, stage)
+#define LOG_DETAIL_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::DETAIL, unit, stage)
+#define LOG_DEBUG_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::DEBUG, unit, stage)
+#define LOG_INFO_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::INFO, unit, stage)
+#define LOG_WARN_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::WARN, unit, stage)
+#define LOG_ERROR_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::ERROR, unit, stage)
+#define LOG_FATAL_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::FATAL, unit, stage)
+#define LOG_EVENT_M(unit, stage) LOG_LEVEL_M(NocSim::LogLevel::EVENT, unit, stage)

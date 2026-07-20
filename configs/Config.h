@@ -11,7 +11,7 @@
 
 #include "ConfigInput.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 struct CoordConfig {
     uint32_t x = 0;
@@ -128,4 +128,4 @@ public:
     }
 };
 
-} // namespace MeshSim
+} // namespace NocSim

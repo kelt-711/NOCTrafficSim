@@ -11,31 +11,31 @@
 
 namespace {
 
-MeshSim::LogLevel ParseLogLevel(const std::string& level)
+NocSim::LogLevel ParseLogLevel(const std::string& level)
 {
     if (level == "detail") {
-        return MeshSim::LogLevel::DETAIL;
+        return NocSim::LogLevel::DETAIL;
     }
     if (level == "debug") {
-        return MeshSim::LogLevel::DEBUG;
+        return NocSim::LogLevel::DEBUG;
     }
     if (level == "info") {
-        return MeshSim::LogLevel::INFO;
+        return NocSim::LogLevel::INFO;
     }
     if (level == "warn") {
-        return MeshSim::LogLevel::WARN;
+        return NocSim::LogLevel::WARN;
     }
     if (level == "error") {
-        return MeshSim::LogLevel::ERROR;
+        return NocSim::LogLevel::ERROR;
     }
     if (level == "fatal") {
-        return MeshSim::LogLevel::FATAL;
+        return NocSim::LogLevel::FATAL;
     }
     if (level == "event") {
-        return MeshSim::LogLevel::EVENT;
+        return NocSim::LogLevel::EVENT;
     }
     if (level == "none") {
-        return MeshSim::LogLevel::NONE;
+        return NocSim::LogLevel::NONE;
     }
     throw std::invalid_argument("unknown log level: " + level);
 }
@@ -70,7 +70,7 @@ CommandLineArgs ParseArgs(int argc, char** argv)
             if (i + 1 >= argc) {
                 throw std::invalid_argument(arg + " requires a log level");
             }
-            MeshSim::LoggerManager::ResetLevel(ParseLogLevel(argv[++i]));
+            NocSim::LoggerManager::ResetLevel(ParseLogLevel(argv[++i]));
             continue;
         }
         throw std::invalid_argument("unknown argument: " + arg);
@@ -85,8 +85,8 @@ int main(int argc, char** argv)
     try {
         const CommandLineArgs args = ParseArgs(argc, argv);
 
-        auto config = std::make_shared<MeshSim::SimTopConfig>();
-        auto config_inputs = std::make_shared<MeshSim::ConfigInput>();
+        auto config = std::make_shared<NocSim::SimTopConfig>();
+        auto config_inputs = std::make_shared<NocSim::ConfigInput>();
         if (!config_inputs->Init(args.config_overrides)) {
             throw std::invalid_argument("repeated config override");
         }
@@ -101,7 +101,7 @@ int main(int argc, char** argv)
             }
         }
 
-        MeshSim::SimSys sim;
+        NocSim::SimSys sim;
         sim.Configure(config);
 
         sim.Reset();

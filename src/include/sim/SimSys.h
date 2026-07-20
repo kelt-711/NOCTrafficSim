@@ -8,7 +8,7 @@
 #include "sim/Reporter.h"
 #include "sim/SimObj.h"
 
-namespace MeshSim {
+namespace NocSim {
 
 class TestManager;
 
@@ -40,4 +40,4 @@ private:
     uint64_t reset_count_ = 0;
 };
 
-} // namespace MeshSim
+} // namespace NocSim

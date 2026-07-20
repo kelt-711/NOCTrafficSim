@@ -22,8 +22,8 @@ add_custom_command(
   VERBATIM
 )
 
-add_library(mesh_configs STATIC ${GENERATED_CONFIG_FILES})
-target_include_directories(mesh_configs PUBLIC
+add_library(noc_configs STATIC ${GENERATED_CONFIG_FILES})
+target_include_directories(noc_configs PUBLIC
   "${PROJECT_SOURCE_DIR}/src/include"
   "${CMAKE_CURRENT_SOURCE_DIR}"
 )

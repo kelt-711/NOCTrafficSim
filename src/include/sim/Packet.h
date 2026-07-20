@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace MeshSim {
+namespace NocSim {
 
 enum class PacketStatus {
     Created,
@@ -45,4 +45,4 @@ struct Packet {
     std::vector<uint32_t> path;
 };
 
-} // namespace MeshSim
+} // namespace NocSim
