@@ -98,6 +98,53 @@ GeneratedTest AllToAllOneShotGenerator::Generate(const SimTopConfig& config)
     return test;
 }
 
+GeneratedTest RepeatedAllToAllGenerator::Generate(const SimTopConfig& config)
+{
+    if (config.mesh_size == 0) {
+        throw std::invalid_argument("mesh_size must be greater than 0");
+    }
+    if (config.packet_count == 0) {
+        throw std::invalid_argument("packet_count must be greater than 0 for repeated_all_to_all");
+    }
+
+    GeneratedTest test;
+    test.name = "repeated_all_to_all";
+
+    const uint32_t nodes = NodeCount(config);
+    const uint64_t packets_per_round = static_cast<uint64_t>(nodes) * (nodes > 0 ? nodes - 1 : 0);
+    uint64_t next_id = 0;
+    test.packets.reserve(static_cast<size_t>(packets_per_round * config.packet_count));
+
+    for (uint64_t repeat = 0; repeat < config.packet_count; ++repeat) {
+        const uint64_t round_start =
+            config.injection_cycle + repeat * static_cast<uint64_t>(nodes > 0 ? nodes - 1 : 0);
+        for (uint32_t src = 0; src < nodes; ++src) {
+            uint64_t source_packet_index = 0;
+            for (uint32_t dst = 0; dst < nodes; ++dst) {
+                if (src == dst) {
+                    continue;
+                }
+
+                auto packet = std::make_shared<Packet>();
+                packet->id = next_id++;
+                packet->src = src;
+                packet->dst = dst;
+                packet->create_cycle = round_start;
+                packet->ready_cycle = round_start + source_packet_index;
+                packet->test_name = test.name;
+                packet->path.push_back(src);
+                LOG_DEBUG << "generate packet id=" << packet->id << " test=" << packet->test_name
+                          << " repeat=" << repeat << " src=" << packet->src
+                          << " dst=" << packet->dst << " ready_cycle=" << packet->ready_cycle;
+                test.packets.push_back(std::move(packet));
+                ++source_packet_index;
+            }
+        }
+    }
+
+    return test;
+}
+
 TestManager::TestManager(SimSys* sim, std::shared_ptr<const SimTopConfig> config)
     : sim_(sim), config_(std::move(config))
 {
@@ -122,6 +169,9 @@ std::unique_ptr<TestGenerator> TestManager::MakeGenerator() const
     }
     if (config_->traffic_pattern == "all_to_all_one_shot") {
         return std::make_unique<AllToAllOneShotGenerator>();
+    }
+    if (config_->traffic_pattern == "repeated_all_to_all") {
+        return std::make_unique<RepeatedAllToAllGenerator>();
     }
 
     throw std::invalid_argument("unsupported traffic pattern for TestManager: " + config_->traffic_pattern);

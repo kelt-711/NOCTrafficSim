@@ -35,6 +35,11 @@ public:
     GeneratedTest Generate(const SimTopConfig& config) override;
 };
 
+class RepeatedAllToAllGenerator : public TestGenerator {
+public:
+    GeneratedTest Generate(const SimTopConfig& config) override;
+};
+
 class TestManager {
 public:
     TestManager(SimSys* sim, std::shared_ptr<const SimTopConfig> config);

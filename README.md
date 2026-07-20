@@ -40,11 +40,18 @@ The initial test generator supports:
 
 - `one_to_all_each_node`: sources are selected one by one; each source sends one packet to every other node.
 - `all_to_all_one_shot`: all sources become active from the same start cycle; each source has one packet for every other node.
+- `repeated_all_to_all`: repeats `all_to_all_one_shot`; `simtop.packet_count` selects the repeat count.
 
 Select the test at runtime:
 
 ```bash
 ./build/bin/noc_sim -s simtop.traffic_pattern=all_to_all_one_shot --log-level debug
+```
+
+Repeated all-to-all example:
+
+```bash
+./build/bin/noc_sim -s simtop.traffic_pattern=repeated_all_to_all -s simtop.packet_count=10 --log-level debug
 ```
 
 The current binary uses the generated `SimTopConfig` class. With no modules registered, `SimSys` exits without advancing cycles. New employees should implement and register the mesh modules themselves.
